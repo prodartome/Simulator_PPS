@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPS OETC Delivery Simulation v13 — Artome 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F8F8F7;color:#2C2C2A;padding:20px 22px;font-size:13px;line-height:1.5;}
+:root{--gold:#EF9F27;--green:#1D9E75;--blue:#378ADD;--red:#E24B4A;--card:#fff;--surf:#F1EFE8;--t1:#2C2C2A;--t2:#5F5E5A;--t3:#888780;--br:rgba(44,44,42,.12);--br2:rgba(44,44,42,.25);}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--br);}
+.hdr-title{font-size:18px;font-weight:500;letter-spacing:-.01em;}
+.hdr-sub{font-size:12px;color:var(--t2);margin-top:2px;}
+.logo{font-size:16px;font-weight:700;letter-spacing:3px;}
+.ctrls{background:var(--card);border-radius:12px;border:.5px solid var(--br);padding:16px 18px;margin-bottom:12px;}
+.ctrls-label{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px;}
+.sect-label{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:.5px solid var(--br);}
+.sliders-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;margin-bottom:14px;}
+.sl-card{background:var(--surf);border-radius:8px;padding:12px 14px;transition:opacity .2s;}
+.sl-card.locked{opacity:.6;}
+.sl-card.teal{border:.5px solid rgba(29,158,117,.25);background:#E1F5EE;}
+.sl-card.green{border:.5px solid rgba(29,158,117,.35);background:#E1F5EE;}
+.sl-card.blue{border:.5px solid rgba(55,138,221,.35);background:#E6F1FB;}
+.sl-card.amber{border:.5px solid rgba(239,159,39,.4);background:#FAEEDA;}
+.sl-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.sl-name{font-size:11px;color:var(--t2);line-height:1.3;}
+.sl-card.teal .sl-name,.sl-card.green .sl-name{color:#085041;}
+.sl-card.blue .sl-name{color:#0C447C;}
+.sl-card.amber .sl-name{color:#633806;}
+.lock-btn{display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;border:.5px solid var(--br2);background:transparent;cursor:pointer;font-size:10px;font-weight:500;color:var(--t3);flex-shrink:0;user-select:none;transition:background .15s,color .15s;}
+.lock-btn:hover{background:rgba(44,44,42,.06);}
+.lock-btn.on{background:rgba(44,44,42,.08);border-color:rgba(44,44,42,.35);color:var(--t1);}
+.lock-icon{width:11px;height:11px;display:inline-block;flex-shrink:0;}
+.sl-value{font-size:20px;font-weight:500;color:var(--t1);margin-bottom:8px;line-height:1.2;}
+.sl-unit{font-size:11px;font-weight:400;color:var(--t3);margin-left:3px;}
+.sl-wk{font-size:12px;font-weight:400;color:var(--t3);margin-left:4px;}
+.sl-card.teal .sl-value,.sl-card.green .sl-value{color:#04342C;}
+.sl-card.teal .sl-unit,.sl-card.green .sl-unit{color:#0F6E56;}
+.sl-card.blue .sl-value{color:#042C53;}
+.sl-card.blue .sl-unit,.sl-card.blue .sl-wk{color:#185FA5;}
+.sl-card.amber .sl-value{color:#412402;}
+.sl-card.amber .sl-unit{color:#854F0B;}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;height:4px;display:block;}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed;}
+.sl-range{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-top:4px;}
+.sl-card.teal .sl-range,.sl-card.green .sl-range{color:#0F6E56;}
+.sl-card.blue .sl-range{color:#185FA5;}
+.sl-card.amber .sl-range{color:#854F0B;}
+.divider{border:none;border-top:.5px solid var(--br);margin:4px 0 14px;}
+.chain-flow{display:flex;align-items:center;gap:0;border-radius:8px;overflow:hidden;border:.5px solid var(--br);margin-bottom:10px;}
+.cf-seg{flex:1;padding:6px 8px;text-align:center;font-size:10px;font-weight:500;line-height:1.3;}
+.cf-arrow{font-size:14px;color:var(--t3);flex-shrink:0;padding:0 2px;background:var(--surf);}
+.info-box-warn{font-size:11px;border-radius:8px;padding:8px 12px;line-height:1.7;color:#791F1F;background:#FCEBEB;border:.5px solid rgba(226,75,74,.3);display:none;margin-top:8px;}
+.info-box-warn.show{display:block;}
+.po-strip{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px;background:var(--card);border-radius:12px;border:.5px solid var(--br);margin-bottom:12px;}
+.po-pill{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;}
+.po-pill.p1{background:rgba(29,158,117,.08);border:.5px solid rgba(29,158,117,.25);}
+.po-pill.p2{background:rgba(239,159,39,.08);border:.5px solid rgba(239,159,39,.25);}
+.po-nm{font-size:11px;font-weight:500;}
+.p1 .po-nm{color:#0F6E56;}.p2 .po-nm{color:#854F0B;}
+.po-bdg{font-size:10px;padding:1px 8px;border-radius:3px;}
+.p1 .po-bdg{background:rgba(29,158,117,.14);color:#0F6E56;}
+.p2 .po-bdg{background:rgba(239,159,39,.14);color:#854F0B;}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.stat{background:var(--card);border-radius:8px;border:.5px solid var(--br);padding:10px 12px;text-align:center;}
+.stat-lbl{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;}
+.stat-val{font-size:15px;font-weight:500;color:var(--t1);}
+.stat-sub{font-size:10px;color:var(--t3);margin-top:2px;}
+.warn-c{color:#E24B4A !important;}
+.tabs{display:flex;gap:4px;margin-bottom:10px;}
+.tab{padding:5px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:.5px solid var(--br);background:transparent;color:var(--t2);}
+.tab.on{background:var(--card);color:var(--t1);border-color:var(--br2);}
+.card{background:var(--card);border-radius:12px;border:.5px solid var(--br);padding:14px;margin-bottom:10px;}
+.card.overflow{overflow-x:auto;}
+.card-ttl{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+#gWrap{min-width:580px;}
+#gHead{position:relative;height:30px;margin-left:140px;margin-bottom:4px;}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;margin-left:140px;font-size:11px;color:var(--t2);}
+.leg-i{display:flex;align-items:center;gap:5px;}
+.lsw{width:14px;height:7px;border-radius:2px;display:inline-block;flex-shrink:0;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:6px 8px;border-bottom:.5px solid var(--br);}
+td{padding:6px 8px;border-bottom:.5px solid var(--br);}
+th.r,td.r{text-align:right;}
+tfoot td{border-top:.5px solid var(--br2);border-bottom:none;font-size:11px;color:var(--t2);}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:500;}
+.tg{background:rgba(29,158,117,.1);color:#0F6E56;}
+.ta{background:rgba(239,159,39,.1);color:#854F0B;}
+.sep-r td{font-size:10px;color:var(--t3);padding:4px 8px 2px;}
+.panel{display:none;}.panel.on{display:block;}
+.cf-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--t2);margin-bottom:8px;}
+@media(max-width:680px){.sliders-grid{grid-template-columns:1fr 1fr;}.stats{grid-template-columns:1fr 1fr;}}
+@media(max-width:440px){.sliders-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><div class="hdr-title">PPS OETC Delivery Simulation</div>
+  <div class="hdr-sub">Portland Public Schools · PO1: 391 units · PO2: 391 units · Deadline 30 Nov 2026</div></div>
+  <div class="logo">ARTOME</div>
+</div>
+
+<div class="ctrls">
+  <div class="ctrls-label">Adjustable parameters</div>
+
+  <div class="sect-label">PO1 — triggers C2 &amp; C3 production start (C1 fixed in transit)</div>
+  <div class="sliders-grid" style="margin-bottom:10px;">
+
+    <div class="sl-card teal" id="card-po1start">
+      <div class="sl-top"><div class="sl-name">PO1 production start<br><span style="font-size:10px;color:#0F6E56;">C2 &amp; C3 cascade from this date</span></div>
+        <button class="lock-btn" id="lock-po1start" onclick="toggleLock('po1start')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-po1start"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-po1start">Lock</span></button></div>
+      <div class="sl-value"><span id="vPo1start">27 Apr 2026</span></div>
+      <input type="range" id="sPo1start" min="0" max="60" value="13" step="1">
+      <div class="sl-range"><span>14 Apr (today)</span><span>+60 days</span></div>
+    </div>
+
+    <div class="sl-card" id="card-prod">
+      <div class="sl-top"><div class="sl-name">Production rate</div>
+        <button class="lock-btn" id="lock-prod" onclick="toggleLock('prod')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-prod"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-prod">Lock</span></button></div>
+      <div class="sl-value"><span id="vProd">35</span><span class="sl-unit">units / week</span></div>
+      <input type="range" id="sProd" min="20" max="50" value="35" step="1">
+      <div class="sl-range"><span>20 u/wk</span><span>50 u/wk</span></div>
+    </div>
+
+    <div class="sl-card" id="card-trans">
+      <div class="sl-top"><div class="sl-name">Sea transit<br><span style="font-size:10px;color:var(--t3);">applies to all containers</span></div>
+        <button class="lock-btn" id="lock-trans" onclick="toggleLock('trans')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-trans"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-trans">Lock</span></button></div>
+      <div class="sl-value"><span id="vTrans">60</span> <span style="font-size:13px;font-weight:400;color:var(--t3);">days</span> <span class="sl-wk" id="vTransWk">(9 wks)</span></div>
+      <input type="range" id="sTrans" min="42" max="84" value="60" step="1">
+      <div class="sl-range"><span>6 wks (42 d)</span><span>12 wks (84 d)</span></div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <div class="sect-label">PO2 — prepayment receipt triggers entire chain</div>
+  <div class="sliders-grid" style="margin-bottom:10px;">
+
+    <div class="sl-card green" id="card-ppdate">
+      <div class="sl-top"><div class="sl-name">PO2 prepayment received<br><span style="font-size:10px;color:#0F6E56;">triggers entire PO2 chain</span></div>
+        <button class="lock-btn" id="lock-ppdate" onclick="toggleLock('ppdate')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-ppdate"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-ppdate">Lock</span></button></div>
+      <div class="sl-value"><span id="vPpdate">14 Apr 2026</span></div>
+      <input type="range" id="sPpdate" min="0" max="60" value="0" step="1">
+      <div class="sl-range"><span>14 Apr (today)</span><span>+60 days</span></div>
+    </div>
+
+    <div class="sl-card blue" id="card-supp">
+      <div class="sl-top"><div class="sl-name">Supplier lead time<br><span style="font-size:10px;color:#185FA5;">one-time · C4 only</span></div>
+        <button class="lock-btn" id="lock-supp" onclick="toggleLock('supp')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-supp"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-supp">Lock</span></button></div>
+      <div class="sl-value"><span id="vSupp">42</span><span class="sl-unit">days (6 wks)</span></div>
+      <input type="range" id="sSupp" min="14" max="84" value="42" step="7">
+      <div class="sl-range"><span>2 wks</span><span>12 wks</span></div>
+    </div>
+
+    <div class="sl-card amber" id="card-prep">
+      <div class="sl-top"><div class="sl-name">Startup prep per container<br><span style="font-size:10px;color:#854F0B;">each C4 C5 C6</span></div>
+        <button class="lock-btn" id="lock-prep" onclick="toggleLock('prep')">
+          <svg class="lock-icon" viewBox="0 0 11 13" fill="none" id="icon-prep"><rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+          <span id="lbl-prep">Lock</span></button></div>
+      <div class="sl-value"><span id="vPrep">2</span><span class="sl-unit">weeks (<span id="vPrepD">14</span> d)</span></div>
+      <input type="range" id="sPrep" min="1" max="6" value="2" step="1">
+      <div class="sl-range"><span>1 wk</span><span>6 wks</span></div>
+    </div>
+
+  </div>
+
+  <div class="chain-flow" id="chainFlow"></div>
+  <div class="info-box-warn" id="warnNote"></div>
+</div>
+
+<div class="po-strip">
+  <div class="po-pill p1"><span class="po-nm" id="po1Lbl">PO1 — 391 units</span><span class="po-bdg">C1 in transit · C2 &amp; C3 pending</span></div>
+  <div class="po-pill p2"><span class="po-nm" id="po2Lbl">PO2 — 391 units</span><span id="po2Bdg" class="po-bdg">C4–C6 · awaiting prepayment</span></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-lbl">Last arrival</div><div class="stat-val" id="sLast">—</div><div class="stat-sub" id="sLastSub"></div></div>
+  <div class="stat"><div class="stat-lbl">C2 production start</div><div class="stat-val" id="sC2" style="color:#0F6E56;">—</div><div class="stat-sub" id="sC2sub"></div></div>
+  <div class="stat"><div class="stat-lbl">C4 ships</div><div class="stat-val" id="sC4ship" style="color:#854F0B;">—</div><div class="stat-sub" id="sC4sub"></div></div>
+  <div class="stat"><div class="stat-lbl">C6 arrives</div><div class="stat-val" id="sC6">—</div><div class="stat-sub" id="sC6sub"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('gantt',this)">Timeline</button>
+  <button class="tab" onclick="sw('cashflow',this)">Cash flow</button>
+  <button class="tab" onclick="sw('schedule',this)">Schedule</button>
+</div>
+
+<div class="panel on" id="panel-gantt">
+  <div class="card overflow">
+    <div class="card-ttl">Shipment gantt · 2026 — hover bars for details</div>
+    <div id="gWrap"><div id="gHead"></div><div id="gRows"></div></div>
+    <div class="legend">
+      <div class="leg-i"><span style="width:2px;height:12px;background:#1D9E75;opacity:.8;display:inline-block;flex-shrink:0;"></span>&nbsp;PO1 production start</div>
+      <div class="leg-i"><span style="width:2px;height:12px;background:#1D9E75;opacity:.5;display:inline-block;flex-shrink:0;"></span>&nbsp;PO2 prepayment</div>
+      <div class="leg-i"><span style="width:14px;height:10px;border-radius:2px;background:rgba(55,138,221,.15);border:1px dashed rgba(55,138,221,.5);display:inline-block;"></span>Supplier lead (C4)</div>
+      <div class="leg-i"><span style="width:14px;height:10px;border-radius:2px;background:rgba(239,159,39,.2);border:1px dashed rgba(239,159,39,.65);display:inline-block;"></span>Startup prep</div>
+      <div class="leg-i"><span class="lsw" style="background:#EF9F27;"></span>Production</div>
+      <div class="leg-i"><span class="lsw" style="background:#378ADD;"></span>Sea transit</div>
+      <div class="leg-i"><span class="lsw" style="background:#1D9E75;"></span>Arrived</div>
+      <div class="leg-i"><span class="lsw" style="background:#E24B4A;"></span>Late</div>
+      <div class="leg-i"><span style="width:2px;height:12px;background:#E24B4A;display:inline-block;"></span>&nbsp;30 Nov deadline</div>
+      <div class="leg-i"><span style="width:2px;height:12px;background:#EF9F27;opacity:.5;display:inline-block;"></span>&nbsp;Today</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-cashflow">
+  <div class="card">
+    <div class="card-ttl">Monthly unit flow · 2026</div>
+    <div class="cf-legend" id="cfLeg"></div>
+    <div style="position:relative;width:100%;height:240px;"><canvas id="cfChart" role="img" aria-label="Monthly unit flow bar chart">Unit flow</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-ttl">Cumulative units received</div>
+    <div style="position:relative;width:100%;height:190px;"><canvas id="cumChart" role="img" aria-label="Cumulative units received">Cumulative units</canvas></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table><thead><tr><th>Date</th><th>Wk</th><th>Container</th><th>PO</th><th>Event</th><th class="r" colspan="2">Note</th></tr></thead>
+    <tbody id="cfTbody"></tbody></table>
+  </div>
+</div>
+
+<div class="panel" id="panel-schedule">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr><th>#</th><th>PO</th><th class="r">Units</th><th>Lead / Prep</th><th>Production</th><th>Ships</th><th>Arrives</th><th>vs deadline</th><th class="r">Note</th></tr></thead>
+      <tbody id="tBody"></tbody>
+      <tfoot id="tFoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<div style="margin-top:10px;font-size:10px;color:#aaa8a0;text-align:center;" id="srcNote"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TLS=new Date(2026,0,6),TLE=new Date(2026,11,27);
+const DL=new Date(2026,10,30),TODAY=new Date(2026,3,14);
+const SS=new Date(2026,6,6),SE=new Date(2026,7,3);
+const PO1_TOTAL=391,PO2_TOTAL=391,C1_UNITS=135;
+const lockState={po1start:false,ppdate:false,supp:false,prep:false,prod:false,trans:false};
+
+function toggleLock(id){
+  lockState[id]=!lockState[id];const on=lockState[id];
+  const sid='s'+id.charAt(0).toUpperCase()+id.slice(1);
+  document.getElementById(sid).disabled=on;
+  document.getElementById('lock-'+id).classList.toggle('on',on);
+  document.getElementById('card-'+id).classList.toggle('locked',on);
+  document.getElementById('lbl-'+id).textContent=on?'Locked':'Lock';
+  document.getElementById('icon-'+id).innerHTML=on
+    ?`<rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".6"/><path d="M3.5 5.5V4a2 2 0 0 1 4 0v1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/>`
+    :`<rect x="2" y="5.5" width="7" height="6" rx="1" fill="currentColor" opacity=".35"/><path d="M3.5 5.5V3.5a2 2 0 0 1 4 0v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/>`;
+}
+
+function wk(d){const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w=new Date(t.getFullYear(),0,4);return 'W'+Math.round(((t-w)/86400000-3+(w.getDay()+6)%7)/7+1);}
+function p(d){return Math.max(0,Math.min(100,(d-TLS)/(TLE-TLS)*100));}
+function ad(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function fd(d){return d.getDate()+' '+MO[d.getMonth()];}
+function fdwk(d){return fd(d)+' <span style="font-size:9px;color:#aaa8a0;">('+wk(d)+')</span>';}
+function mkDiv(css,ttl){const d=document.createElement('div');d.style.cssText=css;if(ttl)d.title=ttl;return d;}
+let cfInst=null,cumInst=null;
+
+function sw(name,btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.getElementById('panel-'+name).classList.add('on');btn.classList.add('on');
+}
+
+function containerUnits(uPW){
+  const po1Rem=PO1_TOTAL-C1_UNITS;
+  const c2u=Math.ceil(po1Rem/2),c3u=po1Rem-Math.ceil(po1Rem/2);
+  const c4u=Math.ceil(PO2_TOTAL/3),c5u=Math.ceil((PO2_TOTAL-c4u)/2),c6u=PO2_TOTAL-c4u-c5u;
+  const prodDays=(u)=>Math.ceil(u/uPW*7);
+  return{c2u,c3u,c4u,c5u,c6u,prodDays};
+}
+
+function buildContainers(po1StartDate,prepayDate,suppDays,prepDays,uPW,tDays){
+  const{c2u,c3u,c4u,c5u,c6u,prodDays}=containerUnits(uPW);
+  const c1ProdSt=new Date(2026,1,16),c1ProdEnd=new Date(2026,2,2),c1Ship=new Date(2026,2,9),c1Arr=ad(c1Ship,tDays);
+  const c2ProdSt=new Date(po1StartDate),c2ProdEnd=ad(c2ProdSt,prodDays(c2u)-1),c2Ship=new Date(c2ProdEnd),c2Arr=ad(c2Ship,tDays);
+  const c3ProdSt=ad(c2ProdEnd,1),c3ProdEnd=ad(c3ProdSt,prodDays(c3u)-1),c3Ship=new Date(c3ProdEnd),c3Arr=ad(c3Ship,tDays);
+  const c4SuppSt=new Date(prepayDate),c4SuppEnd=ad(c4SuppSt,suppDays-1);
+  const c4PrepSt=ad(c4SuppSt,suppDays),c4PrepEnd=ad(c4PrepSt,prepDays-1);
+  const c4ProdSt=ad(c4PrepSt,prepDays),c4ProdEnd=ad(c4ProdSt,prodDays(c4u)-1),c4Ship=new Date(c4ProdEnd),c4Arr=ad(c4Ship,tDays);
+  const c5PrepSt=new Date(c4ProdEnd),c5PrepEnd=ad(c5PrepSt,prepDays-1),c5ProdSt=ad(c5PrepSt,prepDays),c5ProdEnd=ad(c5ProdSt,prodDays(c5u)-1),c5Ship=new Date(c5ProdEnd),c5Arr=ad(c5Ship,tDays);
+  const c6PrepSt=new Date(c5ProdEnd),c6PrepEnd=ad(c6PrepSt,prepDays-1),c6ProdSt=ad(c6PrepSt,prepDays),c6ProdEnd=ad(c6ProdSt,prodDays(c6u)-1),c6Ship=new Date(c6ProdEnd),c6Arr=ad(c6Ship,tDays);
+  const mk=(id,isPO1,units,suppSt,suppEnd,prepSt,prepEnd,ps,pe,sh,arr)=>({id,units,po:isPO1?'PO1':'PO2',isPO1,suppWinSt:suppSt,suppWinEnd:suppEnd,prepWinSt:prepSt,prepWinEnd:prepEnd,prodStart:ps,prodEnd:pe,shipDate:sh,arrivalDate:arr,status:id===1?'transit':(arr<=DL?'ok':'late')});
+  return[
+    mk(1,true,C1_UNITS,null,null,null,null,c1ProdSt,c1ProdEnd,c1Ship,c1Arr),
+    mk(2,true,c2u,null,null,null,null,c2ProdSt,c2ProdEnd,c2Ship,c2Arr),
+    mk(3,true,c3u,null,null,null,null,c3ProdSt,c3ProdEnd,c3Ship,c3Arr),
+    mk(4,false,c4u,c4SuppSt,c4SuppEnd,c4PrepSt,c4PrepEnd,c4ProdSt,c4ProdEnd,c4Ship,c4Arr),
+    mk(5,false,c5u,null,null,c5PrepSt,c5PrepEnd,c5ProdSt,c5ProdEnd,c5Ship,c5Arr),
+    mk(6,false,c6u,null,null,c6PrepSt,c6PrepEnd,c6ProdSt,c6ProdEnd,c6Ship,c6Arr),
+  ];
+}
+
+function renderHead(){
+  const h=document.getElementById('gHead');h.innerHTML='';
+  for(let m=0;m<12;m++){const d=new Date(2026,m,1);if(d<TLS||d>TLE)continue;const s=document.createElement('span');s.style.cssText=`position:absolute;left:${p(d)}%;transform:translateX(-50%);font-size:11px;color:#888780;top:0;`;s.textContent=MO[m];h.appendChild(s);}
+  const wkSt=new Date(2026,0,5);
+  for(let w=0;w<54;w++){const wd=ad(wkSt,w*7);if(wd<TLS||wd>TLE)continue;const wn=w+2;
+    h.appendChild(mkDiv(`position:absolute;left:${p(wd)}%;bottom:0;width:1px;height:5px;background:rgba(136,135,128,.3);`));
+    if(wn%2===0){const lb=document.createElement('span');lb.style.cssText=`position:absolute;left:${p(wd)}%;transform:translateX(-50%);font-size:9px;color:#c0bdb5;top:14px;`;lb.textContent='W'+wn;h.appendChild(lb);}
+  }
+}
+
+function track(b,po1StartDate,prepayDate){
+  const t=mkDiv('flex:1;position:relative;height:40px;');
+  for(let m=0;m<12;m++){const d=new Date(2026,m,1);if(d>=TLS&&d<=TLE)t.appendChild(mkDiv(`position:absolute;left:${p(d)}%;top:0;bottom:0;width:1px;background:rgba(44,44,42,.06);pointer-events:none;`));}
+  t.appendChild(mkDiv(`position:absolute;left:${p(DL)}%;top:0;bottom:0;width:1.5px;background:#E24B4A;opacity:.65;pointer-events:none;`,'30 Nov deadline'));
+  t.appendChild(mkDiv(`position:absolute;left:${p(TODAY)}%;top:0;bottom:0;width:1.5px;background:#EF9F27;opacity:.4;pointer-events:none;`,'Today 14 Apr'));
+  const sl=p(SS),sw2=p(SE)-sl;
+  t.appendChild(mkDiv(`position:absolute;left:${sl}%;width:${sw2}%;top:0;bottom:0;background:rgba(136,135,128,.08);pointer-events:none;`,'Summer break'));
+  if(b.isPO1){
+    t.appendChild(mkDiv(`position:absolute;left:${p(po1StartDate)}%;top:0;bottom:0;width:2px;background:rgba(29,158,117,.55);z-index:3;pointer-events:none;`,`PO1 production start: ${fd(po1StartDate)} (${wk(po1StartDate)})`));
+    t.appendChild(mkDiv(`position:absolute;left:${p(po1StartDate)}%;top:5px;width:8px;height:8px;border-radius:50%;background:#1D9E75;transform:translateX(-4px);border:1.5px solid #fff;z-index:4;`,'PO1 production start'));
+  }
+  if(!b.isPO1){
+    t.appendChild(mkDiv(`position:absolute;left:${p(prepayDate)}%;top:0;bottom:0;width:2px;background:rgba(29,158,117,.4);z-index:3;pointer-events:none;`,`PO2 prepayment: ${fd(prepayDate)} (${wk(prepayDate)})`));
+    t.appendChild(mkDiv(`position:absolute;left:${p(prepayDate)}%;top:5px;width:8px;height:8px;border-radius:50%;background:#1D9E75;transform:translateX(-4px);border:1.5px solid #fff;z-index:4;`,'PO2 prepayment received'));
+  }
+  if(b.suppWinSt){const sp=p(b.suppWinSt),sw=Math.max(.5,p(b.suppWinEnd)-sp);t.appendChild(mkDiv(`position:absolute;left:${sp}%;width:${sw}%;height:12px;top:13px;border-radius:2px;background:rgba(55,138,221,.14);border:1px dashed rgba(55,138,221,.5);`,`Supplier lead: ${fd(b.suppWinSt)} (${wk(b.suppWinSt)}) – ${fd(b.suppWinEnd)} (${wk(b.suppWinEnd)})`));}
+  if(b.prepWinSt){const pp=p(b.prepWinSt),ppw=Math.max(.5,p(b.prepWinEnd)-pp);t.appendChild(mkDiv(`position:absolute;left:${pp}%;width:${ppw}%;height:12px;top:13px;border-radius:2px;background:rgba(239,159,39,.2);border:1px dashed rgba(239,159,39,.65);`,`Startup prep: ${fd(b.prepWinSt)} (${wk(b.prepWinSt)}) – ${fd(b.prepWinEnd)} (${wk(b.prepWinEnd)})`));}
+  const pl=p(b.prodStart),pw=Math.max(.4,p(b.prodEnd)-pl);
+  t.appendChild(mkDiv(`position:absolute;left:${pl}%;width:${pw}%;height:12px;top:13px;border-radius:2px;background:#EF9F27;opacity:${b.status==='transit'?.18:(b.isPO1?.8:1)};`,`Production: ${fd(b.prodStart)} (${wk(b.prodStart)}) – ${fd(b.prodEnd)} (${wk(b.prodEnd)})`));
+  const tl=p(b.shipDate),tw=Math.max(.4,p(b.arrivalDate)-tl);
+  t.appendChild(mkDiv(`position:absolute;left:${tl}%;width:${tw}%;height:12px;top:13px;border-radius:2px;background:${b.status==='late'?'#E24B4A':'#378ADD'};`,`Transit: ${fd(b.shipDate)} (${wk(b.shipDate)}) → ${fd(b.arrivalDate)} (${wk(b.arrivalDate)})`));
+  const dc=b.status==='late'?'#E24B4A':(b.status==='transit'?'#378ADD':'#1D9E75');
+  t.appendChild(mkDiv(`position:absolute;left:${p(b.arrivalDate)}%;top:12px;width:14px;height:14px;border-radius:50%;background:${dc};transform:translateX(-7px);border:2px solid #fff;z-index:2;`,`Arrives: ${fd(b.arrivalDate)} (${wk(b.arrivalDate)})`));
+  return t;
+}
+
+function renderGantt(cs,po1StartDate,prepayDate){
+  const rows=document.getElementById('gRows');rows.innerHTML='';let sep=false;
+  cs.forEach(b=>{
+    if(!b.isPO1&&!sep){const dr=document.createElement('div');dr.style.cssText='display:flex;align-items:center;height:14px;margin:2px 0;';dr.innerHTML=`<div style="width:140px;flex-shrink:0;"></div><div style="flex:1;border-top:.5px dashed rgba(44,44,42,.15);position:relative;"><span style="position:absolute;left:0;top:-9px;font-size:9px;color:#888780;background:#fff;padding:0 4px;">PO2 — green line = prepay triggers chain · C4: supplier lead + prep · C5/C6: prep only</span></div>`;rows.appendChild(dr);sep=true;}
+    const row=document.createElement('div');row.style.cssText=`display:flex;align-items:center;height:40px;border-bottom:.5px solid rgba(44,44,42,.06);${b.status==='late'?'background:rgba(226,75,74,.03);':''}`;
+    const poc=b.isPO1?'#0F6E56':'#854F0B';
+    const lbl=mkDiv('width:140px;flex-shrink:0;padding-right:10px;text-align:right;');
+    lbl.innerHTML=`<span style="font-size:12px;font-weight:500;display:block;">Container ${b.id}${b.status==='late'?' <span style="font-size:9px;color:#E24B4A;">LATE</span>':''}</span><span style="font-size:10px;color:${poc};">${b.po} · ${b.units} u</span>`;
+    row.appendChild(lbl);row.appendChild(track(b,po1StartDate,prepayDate));rows.appendChild(row);
+  });
+}
+
+function buildCashEvents(cs){
+  const evs=[];
+  evs.push({date:new Date(2026,0,15),cont:'C1–3',po:'PO1',type:'prepay',label:'PO1 prepay received',received:true});
+  cs.filter(b=>b.isPO1).forEach(b=>evs.push({date:b.arrivalDate,cont:`C${b.id}`,po:'PO1',type:'delivery',label:`C${b.id} arrives`,received:b.arrivalDate<=TODAY}));
+  evs.push({date:cs[3].suppWinSt,cont:'C4–6',po:'PO2',type:'prepay',label:'PO2 prepay due',received:false});
+  cs.filter(b=>!b.isPO1).forEach(b=>evs.push({date:b.arrivalDate,cont:`C${b.id}`,po:'PO2',type:'delivery',label:`C${b.id} arrives`,received:false}));
+  evs.sort((a,b)=>a.date-b.date);return evs;
+}
+
+function renderCashFlow(cs){
+  const evs=buildCashEvents(cs);
+  const mo=Array.from({length:12},()=>({pp1:0,pp2:0,dl1:0,dl2:0}));
+  evs.forEach(e=>{
+    const m=e.date.getMonth();
+    if(e.type==='prepay'&&e.po==='PO1')mo[m].pp1+=PO1_TOTAL;
+    else if(e.type==='prepay'&&e.po==='PO2')mo[m].pp2+=PO2_TOTAL;
+    else if(e.po==='PO1'){const c=cs.find(b=>`C${b.id}`===e.cont);if(c)mo[m].dl1+=c.units;}
+    else{const c=cs.find(b=>`C${b.id}`===e.cont);if(c)mo[m].dl2+=c.units;}
+  });
+  const labs=MO.slice(0,12);
+  let cum=0;const cumLine=mo.map(m=>{const s=m.pp1+m.pp2+m.dl1+m.dl2;if(s>0)cum+=s;return cum;});
+  if(cfInst){cfInst.destroy();cfInst=null;}if(cumInst){cumInst.destroy();cumInst=null;}
+  cfInst=new Chart(document.getElementById('cfChart'),{type:'bar',data:{labels:labs,datasets:[
+    {label:'PO1 prepay',data:mo.map(m=>m.pp1),backgroundColor:'rgba(29,158,117,.75)',stack:'s'},
+    {label:'PO1 delivery',data:mo.map(m=>m.dl1),backgroundColor:'rgba(29,158,117,.32)',stack:'s'},
+    {label:'PO2 prepay',data:mo.map(m=>m.pp2),backgroundColor:'rgba(239,159,39,.85)',stack:'s'},
+    {label:'PO2 delivery',data:mo.map(m=>m.dl2),backgroundColor:'rgba(239,159,39,.32)',stack:'s'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw} units`}}},scales:{x:{ticks:{font:{size:10},color:'#888780',autoSkip:false,maxRotation:0},grid:{color:'rgba(136,135,128,.1)'}},y:{title:{display:true,text:'units',font:{size:10},color:'#888780'},ticks:{font:{size:10},color:'#888780'},grid:{color:'rgba(136,135,128,.1)'},beginAtZero:true}}}});
+  cumInst=new Chart(document.getElementById('cumChart'),{type:'line',data:{labels:labs,datasets:[
+    {label:'Cumulative units',data:cumLine,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,.07)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#378ADD',borderWidth:2},
+    {label:'Total (782 units)',data:Array(12).fill(782),borderColor:'rgba(226,75,74,.4)',borderDash:[6,4],borderWidth:1.5,pointRadius:0,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw} units`}}},scales:{x:{ticks:{font:{size:10},color:'#888780',autoSkip:false,maxRotation:0},grid:{color:'rgba(136,135,128,.1)'}},y:{ticks:{font:{size:10},color:'#888780'},grid:{color:'rgba(136,135,128,.1)'},beginAtZero:true,max:850}}}});
+  document.getElementById('cfLeg').innerHTML=`<div class="leg-i"><span class="lsw" style="background:rgba(29,158,117,.75);"></span>PO1 prepay</div><div class="leg-i"><span class="lsw" style="background:rgba(29,158,117,.32);"></span>PO1 delivery</div><div class="leg-i"><span class="lsw" style="background:rgba(239,159,39,.85);"></span>PO2 prepay</div><div class="leg-i"><span class="lsw" style="background:rgba(239,159,39,.32);"></span>PO2 delivery</div><div class="leg-i" style="margin-left:8px;"><span style="width:18px;height:2px;border-top:1.5px dashed rgba(226,75,74,.5);display:inline-block;"></span>&nbsp;782 total</div>`;
+  const tb=document.getElementById('cfTbody');tb.innerHTML='';
+  evs.forEach(e=>{const tr=document.createElement('tr');const poTag=e.po==='PO1'?'<span class="tag tg">PO1</span>':'<span class="tag ta">PO2</span>';const tyTag=e.type==='prepay'?'<span class="tag ta">Prepay</span>':'<span class="tag tg">Delivery</span>';const st=e.received?'<span style="color:#0F6E56;font-size:10px;">✓ Received</span>':'<span style="color:#854F0B;font-size:10px;">Pending</span>';tr.innerHTML=`<td style="font-size:11px;color:#5F5E5A;">${e.date.getDate()+' '+MO[e.date.getMonth()]}</td><td style="font-size:10px;color:#aaa8a0;">${wk(e.date)}</td><td style="font-size:11px;">${e.cont}</td><td>${poTag}</td><td>${tyTag} ${st}</td><td class="r" colspan="2" style="color:#5F5E5A;font-size:11px;">${e.label}</td>`;tb.appendChild(tr);});
+}
+
+function renderSchedule(cs){
+  const tb=document.getElementById('tBody'),tf=document.getElementById('tFoot');tb.innerHTML='';tf.innerHTML='';let sep=false,totPO1=0,totPO2=0;
+  cs.forEach(b=>{
+    if(!b.isPO1&&!sep){const sr=document.createElement('tr');sr.className='sep-r';sr.innerHTML=`<td colspan="9">PO2 — prepayment → supplier lead (C4) → prep → production · C5/C6 chain immediately</td>`;tb.appendChild(sr);sep=true;}
+    const isLate=b.status==='late';const tr=document.createElement('tr');if(isLate)tr.style.background='rgba(226,75,74,.04)';
+    const dL=Math.round((DL-b.arrivalDate)/86400000);
+    const vsCell=b.status==='transit'?'<span style="color:#888780;font-size:10px;">in transit</span>':dL>=0?`<span style="font-size:10px;color:#0F6E56;">+${dL}d</span>`:`<span style="font-size:10px;color:#E24B4A;font-weight:500;">${Math.abs(dL)}d late</span>`;
+    let leadCell='—';
+    if(b.id===4)leadCell=`<span style="font-size:10px;color:#185FA5;">Lead: ${b.suppWinSt.getDate()+' '+MO[b.suppWinSt.getMonth()]}–${b.suppWinEnd.getDate()+' '+MO[b.suppWinEnd.getMonth()]}</span><br><span style="font-size:10px;color:#854F0B;">Prep: ${b.prepWinSt.getDate()+' '+MO[b.prepWinSt.getMonth()]} (${wk(b.prepWinSt)})–${b.prepWinEnd.getDate()+' '+MO[b.prepWinEnd.getMonth()]} (${wk(b.prepWinEnd)})</span>`;
+    else if(!b.isPO1)leadCell=`<span style="font-size:10px;color:#854F0B;">Prep: ${b.prepWinSt.getDate()+' '+MO[b.prepWinSt.getMonth()]} (${wk(b.prepWinSt)}) – ${b.prepWinEnd.getDate()+' '+MO[b.prepWinEnd.getMonth()]} (${wk(b.prepWinEnd)})</span>`;
+    if(b.isPO1)totPO1+=b.units;else totPO2+=b.units;
+    tr.innerHTML=`<td style="font-weight:500;">${b.id}</td><td><span class="tag ${b.isPO1?'tg':'ta'}">${b.po}</span></td><td class="r">${b.units}</td><td>${leadCell}</td><td style="font-size:11px;">${fdwk(b.prodStart)} – ${fdwk(b.prodEnd)}</td><td style="font-size:11px;">${fdwk(b.shipDate)}</td><td style="font-size:11px;font-weight:500;">${fdwk(b.arrivalDate)}</td><td>${vsCell}</td><td class="r" style="font-size:11px;color:#5F5E5A;">—</td>`;
+    tb.appendChild(tr);
+  });
+  tf.appendChild(Object.assign(document.createElement('tr'),{innerHTML:`<td colspan="2">Totals</td><td class="r" style="font-weight:500;">782</td><td colspan="5"><span style="color:#0F6E56;">PO1: ${totPO1} u</span> · <span style="color:#854F0B;">PO2: ${totPO2} u</span></td><td></td>`}));
+}
+
+function renderStats(cs,po1StartDate,prepayDate,suppDays,prepDays,tDays,uPW){
+  const c2=cs[1],c4=cs[3],c6=cs[5];
+  const lastArr=cs.reduce((a,b)=>b.arrivalDate>a?b.arrivalDate:a,new Date(0));
+  const dL=Math.round((DL-lastArr)/86400000);
+  document.getElementById('sLast').innerHTML=c6.arrivalDate.getDate()+' '+MO[c6.arrivalDate.getMonth()]+' <span style="font-size:11px;color:#888780;">('+wk(lastArr)+')</span>';
+  document.getElementById('sLastSub').textContent=dL>=0?`${dL}d before deadline`:`${Math.abs(dL)}d AFTER deadline`;
+  document.getElementById('sLastSub').className=dL<0?'stat-sub warn-c':'stat-sub';
+  document.getElementById('sC2').innerHTML=c2.prodStart.getDate()+' '+MO[c2.prodStart.getMonth()]+' <span style="font-size:11px;color:#888780;">('+wk(c2.prodStart)+')</span>';
+  document.getElementById('sC2sub').textContent=`C3 starts ${cs[2].prodStart.getDate()+' '+MO[cs[2].prodStart.getMonth()]} (${wk(cs[2].prodStart)})`;
+  document.getElementById('sC4ship').innerHTML=c4.shipDate.getDate()+' '+MO[c4.shipDate.getMonth()]+' <span style="font-size:11px;color:#888780;">('+wk(c4.shipDate)+')</span>';
+  document.getElementById('sC4sub').textContent=`arrives ${c4.arrivalDate.getDate()+' '+MO[c4.arrivalDate.getMonth()]} (${wk(c4.arrivalDate)})`;
+  document.getElementById('sC6').innerHTML=c6.arrivalDate.getDate()+' '+MO[c6.arrivalDate.getMonth()]+' <span style="font-size:11px;color:#888780;">('+wk(c6.arrivalDate)+')</span>';
+  const c6dL=Math.round((DL-c6.arrivalDate)/86400000);
+  document.getElementById('sC6sub').textContent=c6dL>=0?`${c6dL}d before deadline`:`${Math.abs(c6dL)}d AFTER deadline`;
+  document.getElementById('sC6sub').className=c6dL<0?'stat-sub warn-c':'stat-sub';
+  document.getElementById('po1Lbl').textContent=`PO1 — ${PO1_TOTAL} units (C1: ${C1_UNITS} · C2: ${cs[1].units} · C3: ${cs[2].units})`;
+  document.getElementById('po2Lbl').textContent=`PO2 — ${PO2_TOTAL} units (C4: ${cs[3].units} · C5: ${cs[4].units} · C6: ${cs[5].units})`;
+  const suppWks=Math.round(suppDays/7),prepWks=Math.round(prepDays/7),transWks=Math.round(tDays/7);
+  const{c4u,prodDays:pd}=containerUnits(uPW);const pDays=pd(c4u);
+  document.getElementById('chainFlow').innerHTML=`<div class="cf-seg" style="background:rgba(29,158,117,.12);color:#085041;flex:0 0 auto;padding:6px 10px;white-space:nowrap;">PO2 prepay<br><strong>${c4.suppWinSt.getDate()+' '+MO[c4.suppWinSt.getMonth()]} (${wk(c4.suppWinSt)})</strong></div><div class="cf-arrow">→</div><div class="cf-seg" style="background:rgba(55,138,221,.1);color:#0C447C;">Supplier lead<br><strong>${suppWks} wks (${suppDays}d)</strong></div><div class="cf-arrow">→</div><div class="cf-seg" style="background:rgba(239,159,39,.15);color:#633806;">Prep<br><strong>${prepWks} wks (${prepDays}d)</strong></div><div class="cf-arrow">→</div><div class="cf-seg" style="background:rgba(239,159,39,.3);color:#412402;">Production<br><strong>~${pDays}d</strong> · ${uPW}u/wk</div><div class="cf-arrow">→</div><div class="cf-seg" style="background:rgba(55,138,221,.15);color:#042C53;">Transit<br><strong>${transWks} wks (${tDays}d)</strong></div><div class="cf-arrow">→</div><div class="cf-seg" style="background:rgba(29,158,117,.12);color:#085041;flex:0 0 auto;padding:6px 10px;white-space:nowrap;">C6 arrives<br><strong>${c6.arrivalDate.getDate()+' '+MO[c6.arrivalDate.getMonth()]} (${wk(c6.arrivalDate)})</strong></div>`;
+  const lates=cs.filter(b=>b.status==='late');
+  const wn=document.getElementById('warnNote');
+  if(lates.length>0){wn.innerHTML=`⚠ ${lates.map(b=>`C${b.id} arrives ${b.arrivalDate.getDate()+' '+MO[b.arrivalDate.getMonth()]} (${wk(b.arrivalDate)}) — ${Math.abs(Math.round((DL-b.arrivalDate)/86400000))}d after deadline`).join(' · ')}`;wn.classList.add('show');}
+  else wn.classList.remove('show');
+  document.getElementById('srcNote').textContent=`PO1: 391 u (C1 fixed · C2/C3 from ${c2.prodStart.getDate()+' '+MO[c2.prodStart.getMonth()]}) · PO2: 391 u (prepay ${c4.suppWinSt.getDate()+' '+MO[c4.suppWinSt.getMonth()]}) · ${suppWks}wk supplier lead · ${prepWks}wk prep · ${uPW}u/wk · transit ${transWks}wks (${tDays}d)`;
+}
+
+function update(){
+  const po1Offset=+document.getElementById('sPo1start').value;
+  const ppOffset=+document.getElementById('sPpdate').value;
+  const po1StartDate=ad(TODAY,po1Offset),prepayDate=ad(TODAY,ppOffset);
+  const suppDays=+document.getElementById('sSupp').value;
+  const prepWks=+document.getElementById('sPrep').value,prepDays=prepWks*7;
+  const uPW=+document.getElementById('sProd').value;
+  const tDays=+document.getElementById('sTrans').value;
+  const transWks=Math.round(tDays/7);
+  document.getElementById('vPo1start').textContent=po1StartDate.getDate()+' '+MO[po1StartDate.getMonth()]+' 2026 ('+wk(po1StartDate)+')';
+  document.getElementById('vPpdate').textContent=prepayDate.getDate()+' '+MO[prepayDate.getMonth()]+' 2026 ('+wk(prepayDate)+')';
+  document.getElementById('vSupp').textContent=suppDays;
+  document.getElementById('vPrep').textContent=prepWks;document.getElementById('vPrepD').textContent=prepDays;
+  document.getElementById('vProd').textContent=uPW;
+  document.getElementById('vTrans').textContent=tDays;document.getElementById('vTransWk').textContent='('+transWks+' wks)';
+  const cs=buildContainers(po1StartDate,prepayDate,suppDays,prepDays,uPW,tDays);
+  renderGantt(cs,po1StartDate,prepayDate);renderSchedule(cs);renderCashFlow(cs);renderStats(cs,po1StartDate,prepayDate,suppDays,prepDays,tDays,uPW);
+}
+
+renderHead();update();
+['sPo1start','sPpdate','sSupp','sPrep','sProd','sTrans'].forEach(id=>document.getElementById(id).addEventListener('input',update));
+</script>
+</body>
+</html>
